@@ -1,12 +1,40 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Navbar } from "@/components/Navbar";
+import { Hero } from "@/components/Hero";
+import { AuctionDashboard } from "@/components/AuctionDashboard";
+import { BidSubmissionForm } from "@/components/BidSubmissionForm";
+import { BidderHistory } from "@/components/BidderHistory";
+import { AuctionActions } from "@/components/AuctionActions";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen">
+      <Navbar />
+      <Hero />
+      
+      <main className="container mx-auto px-4 py-12 space-y-12">
+        <section>
+          <h2 className="text-3xl font-bold mb-8 text-center">Live Auction</h2>
+          <AuctionDashboard />
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <BidSubmissionForm />
+          <BidderHistory />
+        </section>
+
+        <section>
+          <h2 className="text-3xl font-bold mb-8 text-center">Auction Management</h2>
+          <AuctionActions />
+        </section>
+      </main>
+
+      <footer className="border-t border-border/50 mt-20">
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center text-sm text-muted-foreground">
+            <p>© 2024 ShieldedAuctionHub. Powered by Fully Homomorphic Encryption.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

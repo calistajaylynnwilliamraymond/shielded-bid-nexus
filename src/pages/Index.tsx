@@ -12,17 +12,17 @@ const Index = () => {
       <Hero />
       
       <main className="container mx-auto px-4 py-12 space-y-12">
-        <section>
+        <section id="live-auction">
           <h2 className="text-3xl font-bold mb-8 text-center">Live Auction</h2>
           <AuctionDashboard />
         </section>
 
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <section id="bid-section" className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <BidSubmissionForm />
           <BidderHistory />
         </section>
 
-        <section>
+        <section id="management">
           <h2 className="text-3xl font-bold mb-8 text-center">Auction Management</h2>
           <AuctionActions />
         </section>

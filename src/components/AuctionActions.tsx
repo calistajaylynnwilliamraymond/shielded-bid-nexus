@@ -4,40 +4,53 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Gavel, Eye, Crown } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useAuctionContext } from "@/contexts/AuctionContext";
+import { formatEther } from "ethers";
 
 export const AuctionActions = () => {
   const [isEnding, setIsEnding] = useState(false);
   const [isRevealing, setIsRevealing] = useState(false);
-  const [winningBid, setWinningBid] = useState<string | null>(null);
-  const { toast } = useToast();
-  
-  const isSeller = true; // This would come from wallet connection
-  const auctionEnded = false; // This would come from contract state
+  const { auctionInfo, endAuction, requestReveal, account } = useAuctionContext();
+
+  const auctionEnded = auctionInfo?.ended ?? false;
+  const revealRequested = auctionInfo?.revealRequested ?? false;
+  const resolved = auctionInfo?.resolved ?? false;
+  const isWalletConnected = !!account;
+  const isAuctionLoaded = !!auctionInfo;
+
+  // Debug log
+  const isDisabled = !isWalletConnected || !isAuctionLoaded || auctionEnded || isEnding;
+  console.log('AuctionActions state:', {
+    isWalletConnected,
+    auctionEnded,
+    isAuctionLoaded,
+    isEnding,
+    isDisabled,
+    auctionInfo
+  });
+  const formatAddress = (addr?: string) => {
+    if (!addr || addr === "0x0000000000000000000000000000000000000000") {
+      return "N/A";
+    }
+    return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+  };
 
   const handleEndAuction = async () => {
-    setIsEnding(true);
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    toast({
-      title: "Auction Ended",
-      description: "The auction has been successfully closed",
-    });
-    setIsEnding(false);
+    try {
+      setIsEnding(true);
+      await endAuction();
+    } finally {
+      setIsEnding(false);
+    }
   };
 
   const handleRevealWinner = async () => {
-    setIsRevealing(true);
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    // Simulate FHE decryption
-    setWinningBid("2.45 ETH");
-    
-    toast({
-      title: "Winner Revealed",
-      description: "The highest bid has been decrypted",
-    });
-    setIsRevealing(false);
+    try {
+      setIsRevealing(true);
+      await requestReveal();
+    } finally {
+      setIsRevealing(false);
+    }
   };
 
   return (
@@ -57,18 +70,24 @@ export const AuctionActions = () => {
         <div className="space-y-4">
           <div className="p-4 rounded-lg bg-muted/50 border border-border/50">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-muted-foreground">Seller Status</span>
-              <Badge variant={isSeller ? "default" : "secondary"}>
-                {isSeller ? "Authorized" : "Not Authorized"}
+              <span className="text-sm text-muted-foreground">Wallet</span>
+              <Badge variant={isWalletConnected ? "default" : "outline"}>
+                {isWalletConnected ? "Connected" : "Not Connected"}
               </Badge>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Auction State</span>
-              <Badge variant={auctionEnded ? "destructive" : "default"}>
-                {auctionEnded ? "Ended" : "Active"}
+              <Badge variant={!isAuctionLoaded ? "outline" : auctionEnded ? "destructive" : "default"}>
+                {!isAuctionLoaded ? "Loading..." : auctionEnded ? "Ended" : "Active"}
               </Badge>
             </div>
           </div>
+
+          {!isWalletConnected && (
+            <p className="text-xs text-muted-foreground text-center">
+              Please connect your wallet first
+            </p>
+          )}
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -76,10 +95,14 @@ export const AuctionActions = () => {
                 variant="destructive"
                 size="lg"
                 className="w-full"
-                disabled={!isSeller || auctionEnded}
+                disabled={!isWalletConnected || !isAuctionLoaded || auctionEnded || isEnding}
               >
-                <Gavel className="w-4 h-4" />
-                End Auction
+                {isEnding ? "Ending..." : (
+                  <>
+                    <Gavel className="w-4 h-4" />
+                    End Auction
+                  </>
+                )}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -114,19 +137,34 @@ export const AuctionActions = () => {
         </div>
 
         <div className="space-y-4">
-          {winningBid ? (
+          {resolved ? (
             <div className="p-6 rounded-lg gradient-primary text-center">
               <div className="text-sm font-semibold mb-2 text-background/80">Winning Bid</div>
-              <div className="text-3xl font-bold text-background mb-2">{winningBid}</div>
-              <div className="text-xs text-background/70 font-mono">Winner: 0x8f3a...9b2c</div>
+              <div className="text-3xl font-bold text-background mb-2">
+                {formatEther(auctionInfo?.revealedHighestBid || 0n)} ETH
+              </div>
+              <div className="text-xs text-background/70 font-mono">
+                Winner: {formatAddress(auctionInfo?.highestBidder)}
+              </div>
             </div>
           ) : (
             <div className="p-6 rounded-lg bg-muted/50 border border-border/50 text-center">
               <Eye className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                Winning bid will be revealed after auction ends
+                {revealRequested ? 'Decrypting highest bid...' : 'Winning bid will be revealed after auction ends'}
               </p>
             </div>
+          )}
+
+          {!isWalletConnected && (
+            <p className="text-xs text-muted-foreground text-center">
+              Please connect your wallet first
+            </p>
+          )}
+          {isWalletConnected && !auctionEnded && (
+            <p className="text-xs text-muted-foreground text-center">
+              End the auction first to reveal winner
+            </p>
           )}
 
           <Button
@@ -134,7 +172,7 @@ export const AuctionActions = () => {
             size="lg"
             className="w-full"
             onClick={handleRevealWinner}
-            disabled={!auctionEnded || isRevealing}
+            disabled={!isWalletConnected || !auctionEnded || resolved || isRevealing}
           >
             {isRevealing ? (
               <>Decrypting...</>

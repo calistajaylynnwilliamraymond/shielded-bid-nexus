@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm init -y)",
+      "Bash(cat:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run dev:*)",
+      "Bash(curl:*)",
+      "Bash(find:*)",
+      "Bash(ping:*)",
+      "Bash(nslookup:*)",
+      "Bash(npm view:*)",
+      "Bash(pkill:*)",
+      "Bash(chmod:*)",
+      "Bash(npx hardhat compile:*)",
+      "Bash(npx hardhat run:*)",
+      "Bash(cast sig:*)",
+      "Bash(cast --help:*)",
+      "Bash(VERCEL_TOKEN=WS14yiJDVxSaGejU6BPKB9p3 npx vercel --prod --yes)",
+      "Bash(npx vercel --prod --yes --token=WS14yiJDVxSaGejU6BPKB9p3)",
+      "Bash(npx vercel ls --token=WS14yiJDVxSaGejU6BPKB9p3)",
+      "Bash(npx vercel inspect shielded-bid-nexus --token=WS14yiJDVxSaGejU6BPKB9p3)",
+      "Bash(npx vercel project ls --token=WS14yiJDVxSaGejU6BPKB9p3)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

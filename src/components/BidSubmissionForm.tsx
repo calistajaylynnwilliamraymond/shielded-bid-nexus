@@ -3,38 +3,52 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Lock, Send } from "lucide-react";
+import { Lock, Send, Wallet } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuctionContext } from "@/contexts/AuctionContext";
 
 export const BidSubmissionForm = () => {
   const [bidAmount, setBidAmount] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+
+  const {
+    account,
+    isConnecting,
+    isSubmitting,
+    connect,
+    submitBid,
+    isActive
+  } = useAuctionContext();
+
+  const handleConnect = async () => {
+    console.log('🖱️ Connect button clicked');
+    try {
+      console.log('📞 Calling connect()...');
+      await connect();
+      console.log('✅ Connect completed');
+    } catch (error) {
+      console.log('⚠️ Connect error caught in handleConnect:', error);
+      // Error is already handled in the hook
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!bidAmount || parseFloat(bidAmount) <= 0) {
       toast({
         title: "Invalid Amount",
-        description: "Please enter a valid bid amount",
+        description: "Please enter a valid bid amount greater than 0",
         variant: "destructive",
       });
       return;
     }
 
-    setIsSubmitting(true);
-    
-    // Simulate FHE encryption and submission
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    toast({
-      title: "Bid Submitted Successfully",
-      description: "Your encrypted bid has been recorded on-chain",
-    });
-    
-    setIsSubmitting(false);
-    setBidAmount("");
+    const success = await submitBid(bidAmount);
+
+    if (success) {
+      setBidAmount("");
+    }
   };
 
   return (
@@ -82,22 +96,50 @@ export const BidSubmissionForm = () => {
           </ul>
         </div>
 
-        <Button
-          type="submit"
-          variant="hero"
-          size="lg"
-          className="w-full"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? (
-            <>Processing Encryption...</>
-          ) : (
-            <>
-              <Send className="w-4 h-4" />
-              Submit Encrypted Bid
-            </>
-          )}
-        </Button>
+        {!account ? (
+          <Button
+            type="button"
+            variant="hero"
+            size="lg"
+            className="w-full"
+            onClick={handleConnect}
+            disabled={isConnecting}
+          >
+            {isConnecting ? (
+              <>Connecting...</>
+            ) : (
+              <>
+                <Wallet className="w-4 h-4" />
+                Connect Wallet
+              </>
+            )}
+          </Button>
+        ) : (
+          <Button
+            type="submit"
+            variant="hero"
+            size="lg"
+            className="w-full"
+            disabled={isSubmitting || !isActive()}
+          >
+            {isSubmitting ? (
+              <>Processing Encryption...</>
+            ) : !isActive() ? (
+              <>Auction Ended</>
+            ) : (
+              <>
+                <Send className="w-4 h-4" />
+                Submit Encrypted Bid
+              </>
+            )}
+          </Button>
+        )}
+
+        {account && (
+          <p className="text-xs text-center text-muted-foreground">
+            Connected: {account.slice(0, 6)}...{account.slice(-4)}
+          </p>
+        )}
       </form>
     </Card>
   );

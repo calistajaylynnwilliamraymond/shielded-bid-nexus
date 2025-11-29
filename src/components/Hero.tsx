@@ -37,16 +37,30 @@ export const Hero = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
-            <Button variant="hero" size="lg" className="min-w-[200px]">
+            <Button
+              variant="hero"
+              size="lg"
+              className="min-w-[200px]"
+              onClick={() => {
+                document.getElementById('live-auction')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
               View Active Auction
             </Button>
-            <Button variant="outline" size="lg" className="min-w-[200px]">
+            <Button
+              variant="outline"
+              size="lg"
+              className="min-w-[200px]"
+              onClick={() => {
+                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
               Learn More
             </Button>
           </div>
 
           {/* Feature highlights */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 max-w-3xl mx-auto">
+          <div id="features" className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 max-w-3xl mx-auto">
             <div className="p-6 rounded-xl gradient-card backdrop-blur-sm border border-border/50 transition-smooth hover:border-primary/50">
               <Shield className="w-8 h-8 text-primary mb-3 mx-auto" />
               <h3 className="font-semibold mb-2">Fully Encrypted</h3>
